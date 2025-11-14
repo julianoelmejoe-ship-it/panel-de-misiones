@@ -5,35 +5,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Misiones</title>
+    <!-- CORRECCIÓN: La URL de Tailwind estaba incompleta -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <style>
+        /* --- Definición de Colores (Tema Azul) --- */
+        :root {
+            --brand-color: #2563eb; /* blue-600 */
+            --brand-color-glow: #3b82f6; /* blue-500 */
+        }
+
         body { font-family: 'Inter', sans-serif; }
         .fade-in { animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Scrollbar personalizado (para el body y los internos) */
+        /* Scrollbar personalizado */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px;}
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        ::-webkit-scrollbar-track { background: #1f2937; border-radius: 4px;} /* bg-gray-800 */
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; } /* bg-gray-700 */
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; } /* bg-gray-600 */
+        
         .category-card-bg {
-            background-image: linear-gradient(to bottom right, #1e293b, #111827);
+            background-image: linear-gradient(to bottom right, #1f2937, #111827); /* gray-800 a gray-900 */
         }
-        /* Animación de brillo para misión completada */
+        
+        /* Animación de brillo para misión completada (Azul) */
         .mission-completed-glow {
             animation: glow 0.8s ease-out;
         }
         @keyframes glow {
-            0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); border-color: #0e7490; }
-            50% { box-shadow: 0 0 15px 5px rgba(34, 211, 238, 0.5); border-color: #22d3ee; }
-            100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); border-color: #0e7490; }
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); border-color: var(--brand-color); }
+            50% { box-shadow: 0 0 15px 5px rgba(59, 130, 246, 0.5); border-color: var(--brand-color-glow); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); border-color: var(--brand-color); }
         }
+
         /* Animación para los puntos flotantes */
         .points-celebration {
             position: absolute;
@@ -48,10 +58,11 @@
             0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -200%) scale(1.2); }
         }
-        /* Estilo para el selector de semana en la tarjeta */
+        
+        /* Estilo para el selector de semana en la tarjeta (Tema Azul) */
         .week-select-card {
-            background-color: #334155; /* slate-700 */
-            color: #cbd5e1; /* slate-300 */
+            background-color: #374151; /* bg-gray-700 */
+            color: #d1d5db; /* text-gray-300 */
             font-size: 0.875rem; /* text-sm */
             font-weight: 500; /* font-medium */
             border-radius: 0.25rem; /* rounded */
@@ -60,7 +71,7 @@
             -webkit-appearance: none;
             -moz-appearance: none;
             appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M7 7l3-3 3 3m0 6l-3 3-3-3'/%3e%3c/svg%3e");
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M7 7l3-3 3 3m0 6l-3 3-3-3'/%3e%3c/svg%3e"); /* arrow gray-400 */
             background-position: right 0.25rem center;
             background-repeat: no-repeat;
             background-size: 1.25em 1.25em;
@@ -68,42 +79,111 @@
         }
         .week-select-card:focus {
             outline: none;
-            box-shadow: 0 0 0 2px #06b6d4; /* focus:ring-2 focus:ring-cyan-500 */
+            box-shadow: 0 0 0 2px var(--brand-color); /* focus:ring-2 focus:ring-blue-600 */
         }
+        
         /* Estilo para listas GES */
         #ges-realizadas-list, #ges-propuestas-list {
             word-wrap: break-word;
             overflow-wrap: break-word;
             line-height: 1.6;
         }
+
+        /* --- Estilos de Pantalla de Carga --- */
+        .loading-text {
+            animation: blink 1.5s linear infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #374151; /* gray-700 */
+            border-top: 4px solid var(--brand-color); /* blue-600 */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loader-bar {
+            width: 200px;
+            height: 10px;
+            background-color: #374151; /* gray-700 */
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .loader-bar-inner {
+            width: 100%;
+            height: 100%;
+            background-color: var(--brand-color); /* blue-600 */
+            border-radius: 5px;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: load 1s ease-in-out forwards; /* Coincide con el timeout de 1s */
+        }
+        @keyframes load {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+        #loading-screen {
+            transition: opacity 0.5s ease-out;
+        }
+        #loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none; 
+        }
     </style>
 </head>
-<body class="bg-slate-900 text-white p-4 sm:p-6 md:p-8">
-    <div class="max-w-7xl mx-auto">
+<!-- Fondo de página actualizado a 'bg-gray-900' -->
+<body class="bg-gray-900 text-gray-300 p-4 sm:p-6 md:p-8">
+    
+    <!-- --- Pantalla de Carga (Actualizada) --- -->
+    <div id="loading-screen" class="fixed inset-0 bg-gray-900 flex flex-col items-center justify-center z-50">
+        <div class="loader-spinner"></div>
+        <div class="loader-bar">
+            <div class="loader-bar-inner"></div>
+        </div>
+        <span class="loading-text text-blue-400 text-lg font-bold mt-4">CARGANDO...</span>
+    </div>
+
+    <!-- Contenido Principal (inicialmente invisible) -->
+    <div id="main-content" class="max-w-7xl mx-auto invisible">
         <header class="text-center mb-10">
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">IODI</h1>
-            <p class="mt-2 text-lg text-slate-400">Panel de Misiones</p>
+            <!-- Título actualizado a 'text-blue-400' -->
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-blue-400 tracking-tight">IODI</h1>
+            <p class="mt-2 text-lg text-gray-400">Panel de Misiones</p>
              <div class="relative mt-6 inline-block">
-                <div class="absolute -inset-1.5 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-xl blur opacity-50"></div>
-                <div class="relative bg-slate-800/80 backdrop-blur-sm border border-cyan-500/20 py-4 px-8 rounded-xl shadow-2xl text-center">
-                    <p class="text-sm font-medium text-cyan-200 uppercase tracking-widest">Puntaje Total</p>
+                <!-- Brillo Neón (Azul/Indigo) -->
+                <div class="absolute -inset-1.5 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl blur opacity-50"></div>
+                <!-- Tarjeta de Puntaje -->
+                <div class="relative bg-gray-800/80 backdrop-blur-sm border border-blue-700/20 py-4 px-8 rounded-xl shadow-2xl text-center">
+                    <p class="text-sm font-medium text-blue-300 uppercase tracking-widest">Puntaje Total</p>
                     <p id="total-score" class="text-4xl text-white tracking-tighter mt-1">0</p>
-                    <div class="my-4 border-t border-slate-700/50"></div>
+                    <div class="my-4 border-t border-gray-700/50"></div>
+                    <!-- CAMBIO: Vuelve a 3 columnas -->
                     <div id="stats-container" class="grid grid-cols-3 gap-4 sm:gap-6">
                         <div class="text-center">
-                            <!-- ID actualizado para colorear -->
+                            <!-- ID Restaurado -->
                             <p id="completed-missions-count" class="text-1xl text-white">0</p>
-                            <p class="text-xs text-slate-400 uppercase tracking-wider">Misiones Hechas</p>
+                            <!-- Texto Restaurado -->
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Misiones Hechas</p>
                         </div>
                         <div class="text-center">
-                            <!-- ID actualizado para colorear -->
-                            <p id="proposed-automissions-count" class="text-1xl text-white">0</p>
-                            <p class="text-xs text-slate-400 uppercase tracking-wider">Autom. Propuestas</p>
-                        </div>
-                        <div class="text-center">
-                            <!-- ID actualizado para colorear -->
+                            <!-- ID Nuevo/Restaurado -->
                             <p id="completed-automissions-count" class="text-1xl text-white">0</p>
-                            <p class="text-xs text-slate-400 uppercase tracking-wider">Autom. Hechas</p>
+                            <!-- Texto Restaurado -->
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Autom. Hechas</p>
+                        </div>
+                        <div class="text-center">
+                            <!-- ID Restaurado -->
+                            <p id="proposed-automissions-count" class="text-1xl text-white">0</p>
+                            <!-- Texto Restaurado (con meta) -->
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Propuestas (Meta: 5)</p>
                         </div>
                     </div>
                 </div>
@@ -111,86 +191,82 @@
         </header>
 
         <section class="mb-6 fade-in">
-            <div class="bg-slate-800 rounded-xl shadow-lg p-6 border border-slate-700">
+            <div class="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
                 <div class="flex flex-wrap gap-4 items-center justify-between mb-4">
-                    <h2 class="text-2xl font-bold text-cyan-400">Añadir Misión</h2>
-                    <button id="manage-categories-btn" class="text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-2 px-4 rounded-lg transition-colors duration-300">
-                        <i class="fas fa-folder-plus mr-2"></i>Gestionar Categorías
-                    </button>
+                    <h2 class="text-2xl font-bold text-blue-400">Añadir Misión</h2>
+                    <!-- Botones de Gestión -->
+                    <div class="flex gap-2">
+                        <button id="manage-categories-btn" class="text-sm bg-gray-700 hover:bg-gray-600 text-gray-300 font-semibold py-2 px-4 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-folder-plus mr-2"></i>Gestionar Categorías
+                        </button>
+                    </div>
                 </div>
-                <!-- Formulario reorganizado a 6 columnas -->
+                <!-- Formulario reorganizado sin campo de Puntos -->
                 <form id="add-mission-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
                     <!-- Fila 1 -->
                     <div class="lg:col-span-3">
-                        <label for="mission-code" class="block text-sm font-medium text-slate-400 mb-1">Código (Único)</label>
-                        <input type="text" id="mission-code" name="mission-code" required class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" placeholder="Ej: 251002_1217 [+80]">
+                        <label for="mission-code" class="block text-sm font-medium text-gray-400 mb-1">Código (Único)</label>
+                        <input type="text" id="mission-code" name="mission-code" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ej: a251002_1217 [+80]">
                     </div>
                      <div class="lg:col-span-3">
-                        <label for="mission-name" class="block text-sm font-medium text-slate-400 mb-1">Nombre (Opcional)</label>
-                        <input type="text" id="mission-name" name="mission-name" class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" placeholder="Ej: Modelado de Asientos">
+                        <label for="mission-name" class="block text-sm font-medium text-gray-400 mb-1">Nombre (Opcional)</label>
+                        <input type="text" id="mission-name" name="mission-name" class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ej: Modelado de Asientos">
                     </div>
-                    <!-- Fila 2 -->
-                    <div class="lg:col-span-2">
-                        <label for="mission-points" class="block text-sm font-medium text-slate-400 mb-1">Puntos</label>
-                        <input type="number" id="mission-points" name="mission-points" required min="1" class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" placeholder="Ej: 80">
-                    </div>
-                     <div class="lg:col-span-2">
-                        <label for="mission-week" class="block text-sm font-medium text-slate-400 mb-1">Semana</label>
-                        <select id="mission-week" name="mission-week" required class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 h-10">
+                    <!-- Fila 2 (Reorganizada) -->
+                     <div class="lg:col-span-3"> <!-- Ajustado a 3 -->
+                        <label for="mission-week" class="block text-sm font-medium text-gray-400 mb-1">Semana</label>
+                        <select id="mission-week" name="mission-week" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-10">
                             <option value="" disabled selected>Elegir</option>
                         </select>
                     </div>
-                    <div class="lg:col-span-1">
-                        <label for="mission-type" class="block text-sm font-medium text-slate-400 mb-1">Tipo</label>
-                        <select id="mission-type" name="mission-type" required class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 h-10">
-                            <option value="mision">Misión</option>
-                            <option value="automision">Automisión</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-1">
-                        <label for="mission-category" class="block text-sm font-medium text-slate-400 mb-1">Software</label>
-                        <select id="mission-category" name="mission-category" required class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 h-10"></select>
+                    <!-- CAMBIO: Campo 'Tipo' oculto -->
+                    <input type="hidden" id="mission-type" name="mission-type" value="mision">
+                    
+                    <div class="lg:col-span-3"> <!-- Ajustado a 3 -->
+                        <label for="mission-category" class="block text-sm font-medium text-gray-400 mb-1">Software</label>
+                        <select id="mission-category" name="mission-category" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-10"></select>
                     </div>
                     <!-- Botón -->
-                    <button type="submit" class="sm:col-span-2 lg:col-span-6 w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 h-10 mt-4">Añadir Misión</button>
+                    <button type="submit" class="sm:col-span-2 lg:col-span-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 h-10 mt-4">Añadir Misión</button>
                 </form>
             </div>
         </section>
         
         <section class="mb-8 fade-in">
-            <div class="bg-slate-800 rounded-xl shadow-lg p-6 border border-slate-700">
+            <div class="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
                 <div id="filter-header" class="flex justify-between items-center cursor-pointer">
-                    <h2 class="text-2xl font-bold text-cyan-400">Filtrar Misiones</h2>
-                    <button id="filter-toggle-button" class="text-slate-400 hover:text-cyan-400 transition-colors duration-200"></button>
+                    <h2 class="text-2xl font-bold text-blue-400">Filtrar Misiones</h2>
+                    <button id="filter-toggle-button" class="text-gray-400 hover:text-blue-400 transition-colors duration-200"></button>
                 </div>
-                <div id="filter-content" class="mt-4 pt-4 border-t border-slate-700">
+                <div id="filter-content" class="mt-4 pt-4 border-t border-gray-700">
+                    <!-- Clases 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4' hacen que sea responsive -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div>
-                            <label for="search-input" class="block text-sm font-medium text-slate-400 mb-2">Buscar por Código o Nombre</label>
-                            <input type="text" id="search-input" placeholder="Buscar misión..." class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+                            <label for="search-input" class="block text-sm font-medium text-gray-400 mb-2">Buscar por Código o Nombre</label>
+                            <input type="text" id="search-input" placeholder="Buscar misión..." class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         <div>
-                            <label for="filter-week" class="block text-sm font-medium text-slate-400 mb-2">Filtrar por Semana</label>
-                            <select id="filter-week" name="filter-week" class="w-full bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 h-10">
+                            <label for="filter-week" class="block text-sm font-medium text-gray-400 mb-2">Filtrar por Semana</label>
+                            <select id="filter-week" name="filter-week" class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-10">
                                 <option value="all">Todas las semanas</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-400 mb-2">Filtrar por Estado</label>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Filtrar por Estado</label>
                             <div class="flex flex-wrap gap-2">
-                                <button data-filter="all" class="filter-button bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Todas</button>
-                                <button data-filter="completed" class="filter-button bg-slate-600 hover:bg-slate-500 text-slate-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Realizadas</button>
-                                <button data-filter="pending" class="filter-button bg-slate-600 hover:bg-slate-500 text-slate-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Pendientes</button>
-                                <button data-filter="proposed" class="filter-button bg-slate-600 hover:bg-slate-500 text-slate-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Propuestas</button>
+                                <button data-filter="all" class="filter-button bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Todas</button>
+                                <button data-filter="completed" class="filter-button bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Realizadas</button>
+                                <button data-filter="pending" class="filter-button bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Pendientes</button>
+                                <button data-filter="proposed" class="filter-button bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Propuestas</button>
                             </div>
                         </div>
                         <!-- Filtro GES añadido -->
                         <div>
-                            <label class="block text-sm font-medium text-slate-400 mb-2">Filtrar por GES</label>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Filtrar por GES</label>
                             <div class="flex flex-wrap gap-2">
-                                <button data-filter-ges="all" class="ges-filter-button bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Todos (GES)</button>
-                                <button data-filter-ges="sent" class="ges-filter-button bg-slate-600 hover:bg-slate-500 text-slate-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Enviados</button>
-                                <button data-filter-ges="not-sent" class="ges-filter-button bg-slate-600 hover:bg-slate-500 text-slate-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">No Enviados</button>
+                                <button data-filter-ges="all" class="ges-filter-button bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Todos (GES)</button>
+                                <button data-filter-ges="sent" class="ges-filter-button bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">Enviados</button>
+                                <button data-filter-ges="not-sent" class="ges-filter-button bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm font-medium py-1.5 px-3 rounded-full transition-colors duration-200">No Enviados</button>
                             </div>
                         </div>
                     </div>
@@ -200,22 +276,24 @@
 
         <!-- Nueva Tarjeta "Enviar al GES" -->
         <section id="ges-summary-card" class="mb-8 fade-in">
-            <div class="category-card-bg rounded-xl shadow-lg p-6 border border-cyan-700">
-                <div class="flex justify-between items-center mb-4 border-b border-cyan-600/50 pb-3">
-                    <h2 class="text-2xl font-bold text-cyan-400">Enviar al GES</h2>
-                    <i class="fas fa-paper-plane text-cyan-400 text-xl"></i>
+            <div class="category-card-bg rounded-xl shadow-lg p-6 border border-blue-700">
+                <div class="flex justify-between items-center mb-4 border-b border-blue-600/50 pb-3">
+                    <h2 class="text-2xl font-bold text-blue-400">Enviar al GES</h2>
+                    <i class="fas fa-paper-plane text-blue-400 text-xl"></i>
                 </div>
                 
+                <!-- 'grid-cols-1 md:grid-cols-2' hace que sea responsive -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <!-- Botón de Copiar Añadido -->
                         <div class="flex justify-between items-center mb-2">
                             <h4 class="text-lg font-semibold text-white">Realizadas (Misiones y Autom.)</h4>
-                            <button id="copy-realizadas-btn" class="text-xs bg-slate-600 hover:bg-slate-500 text-slate-300 font-medium py-1 px-3 rounded-full transition-all duration-200">
+                            <button id="copy-realizadas-btn" class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium py-1 px-3 rounded-full transition-all duration-200">
                                 <i class="fas fa-copy mr-1"></i> Copiar
                             </button>
                         </div>
-                        <div id="ges-realizadas-list" class="text-slate-300 text-sm font-mono bg-slate-800/50 p-3 rounded-lg min-h-[40px]">
+                        <!-- Fondo de lista actualizado a 'bg-gray-900/50' -->
+                        <div id="ges-realizadas-list" class="text-gray-300 text-sm font-mono bg-gray-900/50 p-3 rounded-lg min-h-[40px]">
                             <!-- Contenido generado por JS -->
                         </div>
                     </div>
@@ -223,11 +301,12 @@
                         <!-- Botón de Copiar Añadido -->
                         <div class="flex justify-between items-center mb-2">
                             <h4 class="text-lg font-semibold text-white">Propuestas (Automisiones)</h4>
-                            <button id="copy-propuestas-btn" class="text-xs bg-slate-600 hover:bg-slate-500 text-slate-300 font-medium py-1 px-3 rounded-full transition-all duration-200">
+                            <button id="copy-propuestas-btn" class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium py-1 px-3 rounded-full transition-all duration-200">
                                 <i class="fas fa-copy mr-1"></i> Copiar
                             </button>
                         </div>
-                        <div id="ges-propuestas-list" class="text-slate-300 text-sm font-mono bg-slate-800/50 p-3 rounded-lg min-h-[40px]">
+                        <!-- Fondo de lista actualizado a 'bg-gray-900/50' -->
+                        <div id="ges-propuestas-list" class="text-gray-300 text-sm font-mono bg-gray-900/50 p-3 rounded-lg min-h-[40px]">
                             <!-- Contenido generado por JS -->
                         </div>
                     </div>
@@ -235,28 +314,30 @@
 
             </div>
         </section>
-
+        
+        <!-- 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' hace que sea responsive -->
         <main id="categories-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></main>
 
         <footer class="text-center mt-12">
-            <button id="reset-button" class="bg-red-900/50 hover:bg-red-900/80 text-red-300 font-semibold py-2 px-5 rounded-lg transition-colors duration-300">
+            <button id="reset-button" class="bg-red-800/50 hover:bg-red-800/80 text-red-300 font-semibold py-2 px-5 rounded-lg transition-colors duration-300">
                 Reiniciar Progreso
             </button>
         </footer>
     </div>
     
     <!-- Modal para gestionar categorías -->
-    <div id="category-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
-        <div class="bg-slate-800 rounded-xl shadow-lg p-6 border border-slate-700 w-full max-w-md">
+    <div id="category-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <!-- 'w-full max-w-md' hace que sea responsive -->
+        <div class="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 w-full max-w-md">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-2xl font-bold text-cyan-400">Gestionar Categorías</h3>
-                <button id="close-modal-btn" class="text-slate-400 hover:text-white">&times;</button>
+                <h3 class="text-2xl font-bold text-blue-400">Gestionar Categorías</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-white">&times;</button>
             </div>
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-white mb-2">Añadir Nueva Categoría</h4>
                 <form id="add-category-form" class="flex gap-2">
-                    <input type="text" id="new-category-name" placeholder="Nombre del software" class="flex-grow bg-slate-700 text-white border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
-                    <button type="submit" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300">Añadir</button>
+                    <input type="text" id="new-category-name" placeholder="Nombre del software" class="flex-grow bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300">Añadir</button>
                 </form>
             </div>
             <div>
@@ -265,6 +346,57 @@
             </div>
         </div>
     </div>
+
+    <!-- --- Modal para Editar Misión --- -->
+    <div id="edit-mission-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 w-full max-w-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-blue-400">Editar Misión</h3>
+                <button id="edit-close-modal-btn" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <!-- Formulario de Edición -->
+            <form id="edit-mission-form" class="space-y-4">
+                <!-- Campo oculto para guardar el código original -->
+                <input type="hidden" id="edit-mission-original-codigo">
+                
+                <div>
+                    <label for="edit-mission-code" class="block text-sm font-medium text-gray-400 mb-1">Código (Único)</label>
+                    <input type="text" id="edit-mission-code" name="edit-mission-code" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ej: 251002_1217 [+80]">
+                </div>
+                <div>
+                    <label for="edit-mission-name" class="block text-sm font-medium text-gray-400 mb-1">Nombre (Opcional)</label>
+                    <input type="text" id="edit-mission-name" name="edit-mission-name" class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ej: Modelado de Asientos">
+                </div>
+                <!-- CAMBIO: Rejilla ajustada a 2 columnas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-mission-week" class="block text-sm font-medium text-gray-400 mb-1">Semana</label>
+                        <select id="edit-mission-week" name="edit-mission-week" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-10">
+                            <!-- Opciones generadas por JS -->
+                        </select>
+                    </div>
+                    <!-- CAMBIO: Campo 'Tipo' oculto -->
+                    <input type="hidden" id="edit-mission-type" name="edit-mission-type">
+                    <div>
+                        <label for="edit-mission-category" class="block text-sm font-medium text-gray-400 mb-1">Software</label>
+                        <select id="edit-mission-category" name="edit-mission-category" required class="w-full bg-gray-700 text-white border-gray-700 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-10">
+                            <!-- Opciones generadas por JS -->
+                        </select>
+                    </div>
+                </div>
+                <!-- Botón de Guardar -->
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 h-10 mt-6">Guardar Cambios</button>
+            </form>
+            
+            <!-- CAMBIO: Botón de Eliminar añadido al modal -->
+            <div class="border-t border-gray-700 mt-6 pt-4">
+                <button id="delete-mission-btn" type="button" class="w-full bg-red-800/50 hover:bg-red-800/80 text-red-300 font-semibold py-2 px-4 rounded-lg transition-colors duration-300">
+                    Eliminar Misión
+                </button>
+            </div>
+        </div>
+    </div>
+
 
     <script>
         // --- VARIABLES GLOBALES Y DATOS ---
@@ -284,6 +416,25 @@
             if (Object.keys(missionData).length === 0) {
                  missionData = JSON.parse(JSON.stringify(initialMissionData));
             }
+
+            // --- Migración de Datos (para automisiones antiguas) ---
+            let migrationNeeded = false;
+            Object.values(missionData).flat().forEach(mission => {
+                if (mission.type === 'automision' && typeof mission.sentToGES !== 'undefined') {
+                    // Si tiene la propiedad antigua, migrarla
+                    mission.statusGES = {
+                        proposed: mission.sentToGES,
+                        completed: mission.sentToGES
+                    };
+                    delete mission.sentToGES; // Eliminar propiedad antigua
+                    migrationNeeded = true;
+                }
+            });
+            if (migrationNeeded) {
+                console.log("Datos de automisiones migrados al nuevo formato GES.");
+                saveProgress(); // Guardar los datos migrados
+            }
+            // --- Fin de Migración ---
         }
 
         function saveProgress() {
@@ -317,8 +468,8 @@
         function updateScoresAndStats(animate = false, oldScore = 0) {
             const totalScoreElement = document.getElementById('total-score');
             const completedMissionsElement = document.getElementById('completed-missions-count');
-            const proposedAutoMissionsElement = document.getElementById('proposed-automissions-count');
             const completedAutoMissionsElement = document.getElementById('completed-automissions-count');
+            const proposedAutoMissionsElement = document.getElementById('proposed-automissions-count');
 
             let totalPoints = 0, completedMissions = 0, proposedAutoMissions = 0, completedAutoMissions = 0;
 
@@ -352,11 +503,11 @@
             const totalPropuestas = proposedAutoMissions;
 
             // Resetear clases
-            [completedMissionsElement, proposedAutoMissionsElement, completedAutoMissionsElement].forEach(el => {
+            [completedMissionsElement, completedAutoMissionsElement, proposedAutoMissionsElement].forEach(el => {
                 el.classList.remove('text-red-400', 'text-green-400');
             });
 
-            // Aplicar clases para Misiones Hechas (combinadas)
+            // Aplicar clases a contadores de Hechas
             if (totalHechas < metaHechas) {
                 completedMissionsElement.classList.add('text-red-400');
                 completedAutoMissionsElement.classList.add('text-red-400');
@@ -365,7 +516,7 @@
                 completedAutoMissionsElement.classList.add('text-green-400');
             }
 
-            // Aplicar clases para Automisiones Propuestas
+            // Aplicar clases a contador de Propuestas
             if (totalPropuestas < metaPropuestas) {
                 proposedAutoMissionsElement.classList.add('text-red-400');
             } else {
@@ -383,18 +534,20 @@
             const allMissions = Object.values(missionData).flat();
 
             allMissions.forEach(mission => {
-                if (!mission.sentToGES) {
-                    if ((mission.type === 'mision' && mission.completed) || (mission.type === 'automision' && mission.status?.completed)) {
-                        realizadas.push(mission.codigo); 
-                    }
-                    if (mission.type === 'automision' && mission.status?.proposed) {
-                        propuestas.push(mission.codigo);
-                    }
+                // Lógica de lista "Realizadas"
+                if ((mission.type === 'mision' && mission.completed && !mission.sentToGES) || 
+                    (mission.type === 'automision' && mission.status?.completed && !mission.statusGES?.completed)) {
+                    realizadas.push(mission.codigo);
+                }
+                
+                // Lógica de lista "Propuestas"
+                if (mission.type === 'automision' && mission.status?.proposed && !mission.statusGES?.proposed) {
+                    propuestas.push(mission.codigo);
                 }
             });
 
-            realizadasListEl.innerHTML = realizadas.length > 0 ? realizadas.join('; ') : '<span class="text-slate-500 italic">Nada para enviar</span>';
-            propuestasListEl.innerHTML = propuestas.length > 0 ? propuestas.join('; ') : '<span class="text-slate-500 italic">Nada para enviar</span>';
+            realizadasListEl.innerHTML = realizadas.length > 0 ? realizadas.join('; ') : '<span class="text-gray-500 italic">Nada para enviar</span>';
+            propuestasListEl.innerHTML = propuestas.length > 0 ? propuestas.join('; ') : '<span class="text-gray-500 italic">Nada para enviar</span>';
         }
 
         function renderMissions() {
@@ -404,15 +557,14 @@
             Object.keys(missionData).sort().forEach(category => {
                 const isCollapsed = categoryCollapseStates[category] || false;
                 const categoryCard = document.createElement('div');
-                // --- CORRECCIÓN: Quitado 'fade-in' de aquí ---
-                categoryCard.className = 'category-card-bg rounded-xl shadow-lg p-6 border border-slate-700 flex flex-col';
+                categoryCard.className = 'category-card-bg rounded-xl shadow-lg p-6 border border-gray-700 flex flex-col';
 
                 const categoryHeader = document.createElement('div');
-                categoryHeader.className = 'flex justify-between items-center mb-4 border-b border-slate-600 pb-3 cursor-pointer';
+                categoryHeader.className = 'flex justify-between items-center mb-4 border-b border-gray-700 pb-3 cursor-pointer';
                 categoryHeader.dataset.category = category;
                 categoryHeader.innerHTML = `
-                    <h2 class="text-2xl font-bold text-cyan-400">${category}</h2>
-                    <button class="text-slate-400 hover:text-cyan-400 transition-colors duration-200">
+                    <h2 class="text-2xl font-bold text-blue-400">${category}</h2>
+                    <button class="text-gray-400 hover:text-blue-400 transition-colors duration-200">
                         ${isCollapsed ? '<i class="fas fa-chevron-down text-lg"></i>' : '<i class="fas fa-chevron-up text-lg"></i>'}
                     </button>
                 `;
@@ -432,9 +584,11 @@
                     
                     const matchesWeek = currentFilter.week === 'all' || mission.semana == currentFilter.week;
                     
+                    // Filtro GES actualizado para la nueva lógica
                     const matchesGES = currentFilter.ges === 'all' || 
-                                     (currentFilter.ges === 'sent' && mission.sentToGES) || 
-                                     (currentFilter.ges === 'not-sent' && !mission.sentToGES);
+                                     (currentFilter.ges === 'sent' && ((mission.type === 'mision' && mission.sentToGES) || (mission.type === 'automision' && (mission.statusGES?.completed || mission.statusGES?.proposed)))) ||
+                                     (currentFilter.ges === 'not-sent' && ((mission.type === 'mision' && !mission.sentToGES) && (mission.type !== 'automision' || (!mission.statusGES?.completed && !mission.statusGES?.proposed))));
+
 
                     return matchesText && matchesStatus && matchesWeek && matchesGES;
                 });
@@ -442,15 +596,15 @@
                 filteredMissions.sort((a, b) => parseInt(a.semana, 10) - parseInt(b.semana, 10));
 
                 if (filteredMissions.length === 0) {
-                    missionList.innerHTML = '<p class="text-slate-500 italic py-2">No hay misiones que coincidan con el filtro.</p>';
+                    missionList.innerHTML = '<p class="text-gray-500 italic py-2">No hay misiones que coincidan con el filtro.</p>';
                 } else {
                     filteredMissions.forEach(mission => {
                         const missionItem = document.createElement('li');
                         missionItem.dataset.codigo = mission.codigo; 
-                        missionItem.className = 'group relative p-4 bg-slate-800/50 rounded-lg border border-slate-700 hover:shadow-lg hover:border-cyan-600 transition-all duration-300 ease-in-out transform hover:scale-[1.01]';
+                        missionItem.className = 'group relative p-4 bg-gray-900/50 rounded-lg border border-gray-700 hover:shadow-lg hover:border-blue-600 transition-all duration-300 ease-in-out transform hover:scale-[1.01]';
                         
-                        const missionIconClass = mission.type === 'mision' ? 'fas fa-book text-emerald-400' : 'fas fa-lightbulb text-purple-400';
-                        const missionNameDisplay = mission.nombre ? `<span class="text-slate-400 ml-1">(${mission.nombre})</span>` : '';
+                        const missionIconClass = mission.type === 'mision' ? 'fas fa-book text-green-400' : 'fas fa-lightbulb text-blue-400';
+                        const missionNameDisplay = mission.nombre ? `<span class="text-gray-400 ml-1">(${mission.nombre})</span>` : '';
 
                         let weekOptions = '';
                         for (let i = 1; i <= 15; i++) {
@@ -458,13 +612,14 @@
                         }
                         const weekSelector = `<select class="week-select-card" data-action="change-week">${weekOptions}</select>`;
 
-                        // --- Botones de Estado (con colores actualizados) ---
+                        // --- Botones de Estado (con colores de la paleta) ---
                         let statusButtonsHTML = '';
-                        const pendingClasses = 'bg-amber-600 text-amber-100 hover:bg-amber-500'; // Naranja para pendiente
-                        const completedClasses = 'bg-emerald-700 text-emerald-100 hover:bg-emerald-600'; // Verde para completado
+                        const pendingClasses = 'bg-yellow-600 text-yellow-100 hover:bg-yellow-500'; // Pendiente
+                        const completedClasses = 'bg-green-600 text-green-100 hover:bg-green-500'; // Realizada
+                        const gesSentClasses = 'bg-purple-600 text-purple-100 hover:bg-purple-500'; // Enviada
                         
                         if (mission.type === 'automision') {
-                            const proposedClasses = 'bg-sky-700 text-sky-100 hover:bg-sky-600'; // Azul para propuesta
+                            const proposedClasses = 'bg-blue-600 text-blue-100 hover:bg-blue-500'; // Propuesta
                             statusButtonsHTML = `
                                 <button data-status-type="proposed" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.status?.proposed ? proposedClasses : pendingClasses}">
                                     ${mission.status?.proposed ? 'Propuesta' : 'No Propuesta'}
@@ -472,29 +627,33 @@
                                 <button data-status-type="completed" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.status?.completed ? completedClasses : pendingClasses}">
                                     ${mission.status?.completed ? 'Realizada' : 'Pendiente'}
                                 </button>
+                                <!-- Nuevos botones GES para automisión -->
+                                <button data-status-type="ges_proposed" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.statusGES?.proposed ? gesSentClasses : pendingClasses}">
+                                    ${mission.statusGES?.proposed ? 'Enviado (P)' : 'No Enviado (P)'}
+                                </button>
+                                <button data-status-type="ges_completed" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.statusGES?.completed ? gesSentClasses : pendingClasses}">
+                                    ${mission.statusGES?.completed ? 'Enviado (R)' : 'No Enviado (R)'}
+                                </button>
                             `;
                         } else {
                             statusButtonsHTML = `
                                 <button data-status-type="completed" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.completed ? completedClasses : pendingClasses}">
                                     ${mission.completed ? 'Realizado' : 'Pendiente'}
                                 </button>
+                                <!-- Botón GES para misión normal -->
+                                <button data-status-type="ges" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.sentToGES ? gesSentClasses : pendingClasses}">
+                                    ${mission.sentToGES ? 'Enviado GES' : 'No Enviado'}
+                                </button>
                             `;
                         }
-                        // Botón de GES
-                        const gesSentClasses = 'bg-indigo-700 text-indigo-100 hover:bg-indigo-600'; // Morado para enviado
-                        statusButtonsHTML += `
-                            <button data-status-type="ges" class="text-xs font-bold py-1 px-3 rounded-full transition-colors duration-300 ${mission.sentToGES ? gesSentClasses : pendingClasses}">
-                                ${mission.sentToGES ? 'Enviado GES' : 'No Enviado'}
-                            </button>
-                        `;
 
                         missionItem.innerHTML = `
                             <div class="absolute top-3 right-3 flex gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                <button data-action="toggle-note" class="transition-colors duration-200 ${mission.note ? 'text-amber-400 hover:text-amber-300' : 'text-slate-500 hover:text-slate-300'}">
-                                    <i class="fas fa-note-sticky"></i>
+                                <button data-action="edit" class="transition-colors duration-200 text-gray-500 hover:text-blue-400">
+                                    <i class="fas fa-pencil-alt"></i>
                                 </button>
-                                <button data-action="delete" class="text-slate-500 hover:text-red-500 transition-all duration-300">
-                                    <i class="fas fa-trash-alt text-base"></i>
+                                <button data-action="toggle-note" class="transition-colors duration-200 ${mission.note ? 'text-yellow-400 hover:text-yellow-300' : 'text-gray-500 hover:text-gray-300'}">
+                                    <i class="fas fa-note-sticky"></i>
                                 </button>
                             </div>
                             <div class="pr-14">
@@ -504,7 +663,7 @@
                                     ${missionNameDisplay}
                                 </div>
                                 <div class="flex items-center gap-3 mt-1">
-                                    <span class="text-amber-400 text-sm font-medium">+${mission.points} pts</span>
+                                    <span class="text-yellow-400 text-sm font-medium">+${mission.points} pts</span>
                                     ${weekSelector}
                                 </div>
                             </div>
@@ -512,8 +671,8 @@
                                 ${statusButtonsHTML}
                             </div>
                             <div class="hidden mt-3" data-note-editor>
-                                <textarea class="w-full bg-slate-900 text-white border-slate-600 rounded-lg p-2 text-sm" rows="3" placeholder="Añade un link o tus pensamientos...">${mission.note || ''}</textarea>
-                                <button data-action="save-note" class="mt-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1 px-3 rounded-full">Guardar Nota</button>
+                                <textarea class="w-full bg-gray-900/50 text-white border-gray-700 rounded-lg p-2 text-sm" rows="3" placeholder="Añade un link o tus pensamientos...">${mission.note || ''}</textarea>
+                                <button data-action="save-note" class="mt-2 text-xs bg-green-600 hover:bg-green-500 text-white font-bold py-1 px-3 rounded-full">Guardar Nota</button>
                             </div>
                         `;
                         missionList.appendChild(missionItem);
@@ -526,8 +685,20 @@
             renderGESSummary();
         }
 
-        function populateCategorySelector() {
-            const selector = document.getElementById('mission-category');
+        // --- Función para encontrar una misión por su código ---
+        function findMissionByCodigo(codigo) {
+            for (const category in missionData) {
+                const index = missionData[category].findIndex(m => m.codigo === codigo);
+                if (index !== -1) {
+                    return { mission: missionData[category][index], category, index };
+                }
+            }
+            return null;
+        }
+
+        function populateCategorySelector(selectorId = 'mission-category') {
+            const selector = document.getElementById(selectorId);
+            if (!selector) return;
             const currentVal = selector ? selector.value : null;
             selector.innerHTML = '<option value="" disabled>Elige un software</option>';
             Object.keys(missionData).sort().forEach(category => {
@@ -543,15 +714,17 @@
             }
         }
 
-        function populateWeekSelectors() {
-            const selectors = [document.getElementById('mission-week'), document.getElementById('filter-week')];
-            selectors.forEach((selector, index) => {
+        function populateWeekSelectors(selectorIds = ['mission-week', 'filter-week']) {
+            selectorIds.forEach((selectorId, index) => {
+                const selector = document.getElementById(selectorId);
                 if (!selector) return; 
                 const currentVal = selector.value;
                 if (index === 0) { 
                     selector.innerHTML = '<option value="" disabled selected>Elegir</option>';
-                } else { 
+                } else if (selectorId === 'filter-week') { 
                     selector.innerHTML = '<option value="all">Todas las semanas</option>';
+                } else {
+                    selector.innerHTML = ''; // Para el modal de edición
                 }
                 for (let i = 1; i <= 15; i++) {
                     const option = document.createElement('option');
@@ -560,7 +733,7 @@
                     selector.appendChild(option);
                 }
                 selector.value = currentVal;
-                if(!selector.value) selector.selectedIndex = 0;
+                if(!selector.value) selector.selectedIndex = (index === 0) ? 0 : (selectorId === 'filter-week' ? 0 : -1);
             });
         }
 
@@ -599,12 +772,12 @@
                 document.execCommand('copy');
                 originalButtonText = buttonElement.innerHTML;
                 buttonElement.innerHTML = '<i class="fas fa-check mr-1"></i> Copiado';
-                buttonElement.classList.add('bg-emerald-600');
-                buttonElement.classList.remove('bg-slate-600', 'hover:bg-slate-500');
+                buttonElement.classList.add('bg-green-600'); // Color de éxito
+                buttonElement.classList.remove('bg-gray-700', 'hover:bg-gray-600');
                 setTimeout(() => {
                     buttonElement.innerHTML = originalButtonText;
-                    buttonElement.classList.remove('bg-emerald-600');
-                    buttonElement.classList.add('bg-slate-600', 'hover:bg-slate-500');
+                    buttonElement.classList.remove('bg-green-600');
+                    buttonElement.classList.add('bg-gray-700', 'hover:bg-gray-600');
                 }, 2000);
             } catch (err) {
                 console.error('Fallback: No se pudo copiar', err);
@@ -628,19 +801,34 @@
             const filterWeek = document.getElementById('filter-week');
             const copyRealizadasBtn = document.getElementById('copy-realizadas-btn');
             const copyPropuestasBtn = document.getElementById('copy-propuestas-btn');
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainContent = document.getElementById('main-content');
+
+            // --- Elementos del Modal de Edición ---
+            const editMissionModal = document.getElementById('edit-mission-modal');
+            const editMissionForm = document.getElementById('edit-mission-form');
+            const editModalCloseBtn = document.getElementById('edit-close-modal-btn');
+            const editMissionOriginalCodigo = document.getElementById('edit-mission-original-codigo');
+            const editMissionCodeEl = document.getElementById('edit-mission-code');
+            const editMissionNameEl = document.getElementById('edit-mission-name');
+            const editMissionWeekEl = document.getElementById('edit-mission-week');
+            const editMissionTypeEl = document.getElementById('edit-mission-type'); // Sigue existiendo (oculto)
+            const editMissionCategoryEl = document.getElementById('edit-mission-category');
+            const deleteMissionBtn = document.getElementById('delete-mission-btn');
 
             // --- Carga inicial ---
             loadProgress();
-            populateWeekSelectors(); 
-            populateCategorySelector(); 
+            populateWeekSelectors(['mission-week', 'filter-week', 'edit-mission-week']); 
+            populateCategorySelector('mission-category'); 
+            populateCategorySelector('edit-mission-category'); 
             renderMissions();
             setupFilterCollapse();
             
             // --- Activar filtros por defecto ---
-            document.querySelector('.filter-button[data-filter="all"]')?.classList.replace('bg-slate-600', 'bg-cyan-600');
-            document.querySelector('.filter-button[data-filter="all"]')?.classList.replace('text-slate-300', 'text-white');
-            document.querySelector('.ges-filter-button[data-filter-ges="all"]')?.classList.replace('bg-slate-600', 'bg-cyan-600');
-            document.querySelector('.ges-filter-button[data-filter-ges="all"]')?.classList.replace('text-slate-300', 'text-white');
+            document.querySelector('.filter-button[data-filter="all"]')?.classList.replace('bg-gray-700', 'bg-blue-600');
+            document.querySelector('.filter-button[data-filter="all"]')?.classList.replace('text-gray-300', 'text-white');
+            document.querySelector('.ges-filter-button[data-filter-ges="all"]')?.classList.replace('bg-gray-700', 'bg-blue-600');
+            document.querySelector('.ges-filter-button[data-filter-ges="all"]')?.classList.replace('text-gray-300', 'text-white');
         
             // --- Listeners para Copiar ---
             copyRealizadasBtn.addEventListener('click', (e) => {
@@ -657,7 +845,7 @@
                 categoryList.innerHTML = '';
                 Object.keys(missionData).sort().forEach(cat => {
                     const li = document.createElement('li');
-                    li.className = 'flex justify-between items-center bg-slate-700 p-2 rounded-lg';
+                    li.className = 'flex justify-between items-center bg-gray-700 p-2 rounded-lg';
                     li.innerHTML = `<span>${cat}</span><button data-cat-delete="${cat}" class="text-red-500 hover:text-red-400"><i class="fas fa-trash-alt"></i></button>`;
                     categoryList.appendChild(li);
                 });
@@ -674,7 +862,8 @@
                     missionData[newName] = [];
                     saveProgress();
                     renderCategoryList();
-                    populateCategorySelector();
+                    populateCategorySelector('mission-category');
+                    populateCategorySelector('edit-mission-category');
                     renderMissions();
                     input.value = '';
                 } else { alert('El nombre de la categoría no es válido o ya existe.'); }
@@ -689,11 +878,113 @@
                         delete categoryCollapseStates[catToDelete];
                         saveProgress();
                         renderCategoryList();
-                        populateCategorySelector();
+                        populateCategorySelector('mission-category');
+                        populateCategorySelector('edit-mission-category');
                         renderMissions();
                     }
                 }
             });
+
+            // --- Listeners del Modal de Edición ---
+            editModalCloseBtn.addEventListener('click', () => {
+                editMissionModal.classList.add('hidden');
+            });
+
+            deleteMissionBtn.addEventListener('click', () => {
+                const originalCodigo = editMissionOriginalCodigo.value;
+                if (!originalCodigo) {
+                    alert('Error: No se ha seleccionado ninguna misión para eliminar.');
+                    return;
+                }
+
+                if (confirm(`¿Estás seguro de que quieres eliminar la misión "${originalCodigo}"? Esta acción no se puede deshacer.`)) {
+                    const found = findMissionByCodigo(originalCodigo);
+                    if (found) {
+                        missionData[found.category].splice(found.index, 1);
+                        saveProgress();
+                        renderMissions();
+                        editMissionModal.classList.add('hidden'); // Cerrar modal
+                    } else {
+                        alert('Error: No se pudo encontrar la misión para eliminar.');
+                    }
+                }
+            });
+
+            editMissionForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const originalCodigo = editMissionOriginalCodigo.value;
+                const newCodigo = editMissionCodeEl.value.trim();
+                const newNombre = editMissionNameEl.value.trim();
+                const newSemana = parseInt(editMissionWeekEl.value, 10);
+                const newCategoria = editMissionCategoryEl.value;
+
+                // --- CAMBIO: Detectar tipo automáticamente ---
+                const newType = newCodigo.trim().toLowerCase().startsWith('a') ? 'automision' : 'mision';
+                
+                // Validar puntos en el nuevo código
+                const pointsRegex = /\[\+(\d+)\]/;
+                const match = newCodigo.match(pointsRegex);
+                let newPoints = 0;
+                if (match && match[1]) {
+                    newPoints = parseInt(match[1], 10);
+                } else {
+                    alert('Error: El formato del código no es válido. Asegúrate de incluir los puntos, por ejemplo: "CODIGO [+80]".');
+                    return; 
+                }
+
+                // Validar duplicado si el código cambió
+                if (newCodigo !== originalCodigo) {
+                    const isDuplicate = !!findMissionByCodigo(newCodigo);
+                    if (isDuplicate) {
+                        alert('Error: El nuevo "Código" de la misión ya existe. Debe ser único.');
+                        return;
+                    }
+                }
+
+                // Encontrar la misión original
+                const found = findMissionByCodigo(originalCodigo);
+                if (!found) {
+                    alert('Error fatal: No se pudo encontrar la misión original para actualizar.');
+                    return;
+                }
+
+                // Quitar la misión de su lugar original
+                const [missionToUpdate] = missionData[found.category].splice(found.index, 1);
+
+                // Actualizar todos los datos de la misión
+                missionToUpdate.codigo = newCodigo;
+                missionToUpdate.nombre = newNombre;
+                missionToUpdate.semana = newSemana;
+                missionToUpdate.points = newPoints; // Actualizar puntos parseados
+
+                // Si el tipo cambió, resetear los estados
+                if (missionToUpdate.type !== newType) {
+                    missionToUpdate.type = newType;
+                    if (newType === 'automision') {
+                        missionToUpdate.status = { proposed: false, completed: false };
+                        missionToUpdate.statusGES = { proposed: false, completed: false };
+                        delete missionToUpdate.completed;
+                        delete missionToUpdate.sentToGES;
+                    } else { // 'mision'
+                        missionToUpdate.completed = false;
+                        missionToUpdate.sentToGES = false;
+                        delete missionToUpdate.status;
+                        delete missionToUpdate.statusGES;
+                    }
+                }
+                
+                // Añadir la misión a su nueva (o misma) categoría
+                if (!missionData[newCategoria]) {
+                    missionData[newCategoria] = []; // Asegurarse de que la nueva categoría exista
+                }
+                missionData[newCategoria].push(missionToUpdate);
+
+                saveProgress();
+                renderMissions();
+                editMissionModal.classList.add('hidden');
+            });
+
 
             // --- MANEJADORES DE EVENTOS PRINCIPALES ---
             
@@ -702,13 +993,10 @@
                     const selector = e.target;
                     const missionItem = selector.closest('li');
                     const codigo = missionItem.dataset.codigo;
-                    const category = missionItem.closest('.category-card-bg').querySelector('[data-category]').dataset.category;
                     
-                    const realIndex = missionData[category].findIndex(m => m.codigo === codigo);
-
-                    if (realIndex !== -1) {
-                        const newWeek = parseInt(selector.value, 10);
-                        missionData[category][realIndex].semana = newWeek;
+                    const found = findMissionByCodigo(codigo);
+                    if (found) {
+                        found.mission.semana = parseInt(selector.value, 10);
                         saveProgress();
                         renderMissions();
                     } else {
@@ -733,21 +1021,21 @@
                 if (!missionItem) return;
 
                 const codigo = missionItem.dataset.codigo;
-                const category = missionItem.closest('.category-card-bg').querySelector('[data-category]').dataset.category;
-                const originalIndex = missionData[category].findIndex(m => m.codigo === codigo);
+                const found = findMissionByCodigo(codigo);
                 
-                if (originalIndex === -1) {
-                    console.error("No se pudo encontrar el índice original de la misión.");
+                if (!found) {
+                    console.error("No se pudo encontrar la misión.");
                     return; 
                 }
 
-                const mission = missionData[category][originalIndex];
+                const { mission, category } = found; // Extraer misión y categoría
                 const action = clickable.dataset.action;
                 
                 if (action === 'toggle-note') {
                     missionItem.querySelector('div[data-note-editor]').classList.remove('hidden');
                     clickable.classList.add('hidden'); 
-                } else if (action === 'save-note') {
+                } 
+                else if (action === 'save-note') {
                     const textarea = missionItem.querySelector('textarea');
                     mission.note = textarea.value;
                     saveProgress();
@@ -755,47 +1043,57 @@
                     missionItem.querySelector('button[data-action="toggle-note"]').classList.remove('hidden'); 
                     renderMissions(); 
                 } 
-                else if (action === 'delete') {
-                    if (confirm(`¿Seguro que quieres eliminar la misión "${mission.codigo}"?`)) {
-                        missionData[category].splice(originalIndex, 1);
-                        saveProgress(); renderMissions();
-                    }
-                } 
+                else if (action === 'edit') {
+                    // --- Lógica para abrir el modal de edición ---
+                    editMissionOriginalCodigo.value = mission.codigo;
+                    editMissionCodeEl.value = mission.codigo;
+                    editMissionNameEl.value = mission.nombre || '';
+                    editMissionWeekEl.value = mission.semana;
+                    editMissionTypeEl.value = mission.type; // Guardar el tipo actual (oculto)
+                    editMissionCategoryEl.value = category; // Usar la 'category' encontrada
+                    editMissionModal.classList.remove('hidden');
+                }
                 else if (clickable.dataset.statusType) {
                     const oldScore = parseInt(document.getElementById('total-score').textContent, 10);
                     const type = clickable.dataset.statusType;
                     let missionJustCompleted = false;
                     let missionJustProposed = false; 
 
-                    if (type === 'ges') {
-                        mission.sentToGES = !mission.sentToGES;
+                    if (mission.type === 'mision') {
+                        if (type === 'completed') {
+                            if (!mission.completed) missionJustCompleted = true;
+                            mission.completed = !mission.completed;
+                        } else if (type === 'ges') {
+                            mission.sentToGES = !mission.sentToGES;
+                        }
                     } else if (mission.type === 'automision') {
-                        if (type === 'completed' && !mission.status[type]) missionJustCompleted = true; 
-                        if (type === 'proposed' && !mission.status[type]) missionJustProposed = true; 
-                        mission.status[type] = !mission.status[type];
-                    } else if (mission.type === 'mision' && type === 'completed') {
-                        if (!mission.completed) missionJustCompleted = true; 
-                        mission.completed = !mission.completed;
+                        if (type === 'completed') {
+                            if (!mission.status.completed) missionJustCompleted = true;
+                            mission.status.completed = !mission.status.completed;
+                        } else if (type === 'proposed') {
+                            if (!mission.status.proposed) missionJustProposed = true;
+                            mission.status.proposed = !mission.status.proposed;
+                        } else if (type === 'ges_proposed') {
+                            mission.statusGES.proposed = !mission.statusGES.proposed;
+                        } else if (type === 'ges_completed') {
+                            mission.statusGES.completed = !mission.statusGES.completed;
+                        }
                     }
                     
                     saveProgress();
                     updateScoresAndStats(true, oldScore);
                     
-                    // --- CORRECCIÓN: Lógica de refresco ---
                     if (missionJustCompleted || missionJustProposed) {
-                        // Si hay animación, añadir clases y refrescar después del delay
                         const pointsCelebration = document.createElement('span');
-                        pointsCelebration.className = 'points-celebration text-amber-300 font-bold text-lg';
+                        pointsCelebration.className = 'points-celebration text-yellow-300 font-bold text-lg'; // Puntos flotantes
                         pointsCelebration.textContent = `+${mission.points}`;
                         missionItem.appendChild(pointsCelebration);
                         missionItem.classList.add('mission-completed-glow'); 
                         setTimeout(() => pointsCelebration.remove(), 1200);
                         setTimeout(() => missionItem.classList.remove('mission-completed-glow'), 800);
                         
-                        setTimeout(renderMissions, 1300); // Refrescar después de la animación
+                        setTimeout(renderMissions, 1300); 
                     } else {
-                        // Si NO hay animación (clic en "Pendiente", "No Enviado", etc.), 
-                        // refrescar inmediatamente.
                         renderMissions();
                     }
                 }
@@ -809,8 +1107,9 @@
                     isFilterCollapsed = false;
                     renderMissions();
                     setupFilterCollapse();
-                    populateWeekSelectors(); 
-                    populateCategorySelector(); 
+                    populateWeekSelectors(['mission-week', 'filter-week', 'edit-mission-week']); 
+                    populateCategorySelector('mission-category');
+                    populateCategorySelector('edit-mission-category');
                 }
             });
             
@@ -819,21 +1118,39 @@
                 const form = e.target;
                 const codigo = form.elements['mission-code'].value.trim();
                 const nombre = form.elements['mission-name'].value.trim();
-                const points = parseInt(form.elements['mission-points'].value, 10);
+                
+                // Extraer puntos del código
+                const pointsRegex = /\[\+(\d+)\]/;
+                const match = codigo.match(pointsRegex);
+                let points = 0; 
+
+                if (match && match[1]) {
+                    points = parseInt(match[1], 10);
+                } else {
+                    alert('Error: El formato del código no es válido. Asegúrate de incluir los puntos, por ejemplo: "CODIGO [+80]".');
+                    return; 
+                }
+
                 const semana = parseInt(form.elements['mission-week'].value, 10);
-                const type = form.elements['mission-type'].value;
+                // --- CAMBIO: Detectar tipo automáticamente ---
+                const type = codigo.trim().toLowerCase().startsWith('a') ? 'automision' : 'mision';
                 const category = form.elements['mission-category'].value;
 
-                const isDuplicate = Object.values(missionData).flat().some(m => m.codigo === codigo);
+                const isDuplicate = !!findMissionByCodigo(codigo);
                 if (isDuplicate) {
                     alert('Error: El "Código" de la misión ya existe. Debe ser único.');
                     return;
                 }
-
-                if (codigo && points > 0 && semana && category && type) {
-                    const newMission = { codigo, nombre, points, semana, type, note: '', sentToGES: false };
-                    if (type === 'automision') newMission.status = { proposed: false, completed: false };
-                    else newMission.completed = false;
+    
+                if (codigo && points > 0 && semana && category && type) { 
+                    const newMission = { codigo, nombre, points, semana, type, note: ''};
+                    if (type === 'automision') {
+                        newMission.status = { proposed: false, completed: false };
+                        newMission.statusGES = { proposed: false, completed: false };
+                    } else {
+                        newMission.completed = false;
+                        newMission.sentToGES = false;
+                    }
                     
                     missionData[category].push(newMission);
                     saveProgress();
@@ -842,7 +1159,7 @@
                     const selectedCategory = form.elements['mission-category'].value;
                     form.reset();
                     form.elements['mission-category'].value = selectedCategory;
-                } else { alert('Completa todos los campos obligatorios (Código, Puntos, Semana, Tipo, Software).'); }
+                } else { alert('Completa todos los campos obligatorios (Código, Semana, Software).'); }
             });
             
             // --- FILTROS ---
@@ -855,10 +1172,10 @@
 
             document.querySelectorAll('.filter-button').forEach(button => {
                 button.addEventListener('click', (e) => {
-                    document.querySelector('.filter-button.bg-cyan-600')?.classList.replace('bg-cyan-600', 'bg-slate-600');
-                    document.querySelector('.filter-button.text-white')?.classList.replace('text-white', 'text-slate-300');
-                    e.target.classList.replace('bg-slate-600', 'bg-cyan-600');
-                    e.target.classList.replace('text-slate-300', 'text-white');
+                    document.querySelector('.filter-button.bg-blue-600')?.classList.replace('bg-blue-600', 'bg-gray-700');
+                    document.querySelector('.filter-button.text-white')?.classList.replace('text-white', 'text-gray-300');
+                    e.target.classList.replace('bg-gray-700', 'bg-blue-600');
+                    e.target.classList.replace('text-gray-300', 'text-white');
                     currentFilter.status = e.target.dataset.filter;
                     renderMissions();
                 });
@@ -866,17 +1183,24 @@
 
             document.querySelectorAll('.ges-filter-button').forEach(button => {
                 button.addEventListener('click', (e) => {
-                    document.querySelector('.ges-filter-button.bg-cyan-600')?.classList.replace('bg-cyan-600', 'bg-slate-600');
-                    document.querySelector('.ges-filter-button.text-white')?.classList.replace('text-white', 'text-slate-300');
-                    e.target.classList.replace('bg-slate-600', 'bg-cyan-600');
-                    e.target.classList.replace('text-slate-300', 'text-white');
+                    document.querySelector('.ges-filter-button.bg-blue-600')?.classList.replace('bg-blue-600', 'bg-gray-700');
+                    document.querySelector('.ges-filter-button.text-white')?.classList.replace('text-white', 'text-gray-300');
+                    e.target.classList.replace('bg-gray-700', 'bg-blue-600');
+                    e.target.classList.replace('text-gray-300', 'text-white');
                     currentFilter.ges = e.target.dataset.filterGes;
                     renderMissions();
                 });
             });
 
+            // --- Lógica de Pantalla de Carga ---
+            // Simular un tiempo de carga mínimo (ej. 1 segundo) para que se aprecie
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden'); // Inicia el fade-out
+                mainContent.classList.remove('invisible'); // Muestra el contenido
+                mainContent.classList.add('fade-in'); // Añade el fade-in al contenido
+            }, 1000); // 1 segundo de carga simulada
+
         });
     </script>
 </body>
 </html>
-
